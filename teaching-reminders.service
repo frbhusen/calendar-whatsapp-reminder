@@ -1,0 +1,15 @@
+[Unit]
+Description=Teaching reminders for confirmed WhatsApp groups
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/teaching-reminders
+ExecStart=%h/.local/opt/node-v22.22.1-linux-x64/bin/node dist/worker.js --worker --live
+UMask=0077
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

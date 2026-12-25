@@ -1,0 +1,10 @@
+{
+  "ar": {
+    "morning": "السلام عليكم ورحمة الله وبركاته\nتذكير بموعد جلسة اليوم الساعة {time} بتوقيت ألمانيا وهولندا إن شاء الله 💙",
+    "pre-session": "السلام عليكم ورحمة الله وبركاته 💙\nالجلسة رح تبدأ خلال عشر دقائق، يرجى الدخول عن طريق الداشبورد."
+  },
+  "en": {
+    "morning": "A reminder that today's session starts at {time} (Germany and the Netherlands) 💙",
+    "pre-session": "Hello everyone 💙\nThe session starts in ten minutes. Please join through the dashboard."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "teaching-session-reminders",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check:runtime": "npm run build && node dist/check-runtime.js",
+    "calendar:authorize": "npm run build && node dist/calendar-authorize.js",
+    "preview": "npm run build && node dist/preview.js",
+    "whatsapp:pair": "npm run build && node dist/whatsapp-pair.js",
+    "whatsapp:groups": "npm run build && node dist/whatsapp-pair.js --groups",
+    "monitor": "npm run build && node --disable-warning=ExperimentalWarning dist/monitor.js",
+    "mappings": "node dist/manage-mappings.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/qrcode-terminal": "0.12.2",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "baileys": "7.3.1",
+    "google-auth-library": "11.4.1",
+    "pino": "10.4.0",
+    "qrcode-terminal": "0.12.0",
+    "wrap-ansi": "9.0.2"
+  }
+}
