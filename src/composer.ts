@@ -1,3 +1,4 @@
+import "./dashboard-client.js";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { direct, history } from "./direct.js";
@@ -14,8 +15,8 @@ async function compose() {
   console.log("Enter a blank answer to cancel. Use \\n for a line break.");
   if (mode === "r") {
     const plans = await upcoming();
-    console.log("Upcoming drafts · Damascus send times · dry run");
-    plans.forEach((plan,i) => console.log(i+1, date(plan.at), plan.kind, clean(plan.title), plan.custom ? "✎" : ""));
+    console.log("Upcoming reminders · Damascus send times");
+    plans.forEach((plan,i) => console.log(i+1, date(plan.at), plan.kind, plan.disabled ? "[OFF]" : "", clean(plan.title), plan.custom ? "✎" : ""));
     if (!plans.length) return;
     const plan = plans[Number(await ask("Reminder number > ")) - 1];
     if (!plan) return;
@@ -25,7 +26,7 @@ async function compose() {
     console.log(renderTime(body,plan.start));
     if (await ask("Type SAVE to update this occurrence > ") === "SAVE") {
       saveDraft(plan, body);
-      console.log("Saved locally.");
+      console.log("Saved for this occurrence.");
     }
     return;
   }

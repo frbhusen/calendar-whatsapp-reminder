@@ -1,3 +1,4 @@
+import "./dashboard-client.js";
 import { record } from "./activity.js";
 import makeWASocket, { generateMessageIDV2, useMultiFileAuthState, WAMessageStatus } from "baileys";
 import pino from "pino";

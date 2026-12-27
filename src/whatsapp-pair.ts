@@ -1,3 +1,4 @@
+import "./dashboard-client.js";
 import { discover } from "./mappings.js";
 import { record } from "./activity.js";
 import { listCalendarEvents } from "./calendar.js";

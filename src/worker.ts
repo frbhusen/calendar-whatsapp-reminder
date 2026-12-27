@@ -1,3 +1,5 @@
+import "./dashboard-client.js";
+import { isDisabled } from "./reminder-controls.js";
 import makeWASocket, { generateMessageIDV2, useMultiFileAuthState, WAMessageStatus } from "baileys";
 import pino from "pino";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -91,11 +93,11 @@ async function run() {
   for (;;) {
     try {
       const plans = await scan();
-      const imminent = plans.find(plan => plan.group && !attempted(plan) && +plan.at <= Date.now()+12000);
+      const imminent = plans.find(plan => plan.group && !isDisabled(plan) && !attempted(plan) && +plan.at <= Date.now()+12000);
       if (imminent) await sendBatch(+imminent.at);
       if (failed) record("AUTOMATION","Connection restored");
       failed = false;
-      const next = plans.find(plan => plan.group && !attempted(plan));
+      const next = plans.find(plan => plan.group && !isDisabled(plan) && !attempted(plan));
       await sleep(next ? Math.max(imminent ? 5000 : 1000,Math.min(30000,+next.at-Date.now()-12000)) : 30000);
     } catch {
       if (!failed) record("ERROR","Calendar or WhatsApp unavailable. Retrying.");

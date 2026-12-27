@@ -1,3 +1,4 @@
+import { isDisabled, reminderDay } from "./reminder-controls.js";
 import { db, record } from "./activity.js";
 import { mapping } from "./mappings.js";
 import type { upcoming } from "./plans.js";
@@ -16,7 +17,7 @@ export function attempted(plan: Plan) {
 
 export function due(plan: Plan, now: number) {
   const delay = now - +plan.at;
-  return !!plan.group && delay >= 0 && +plan.start > now && !attempted(plan);
+  return !isDisabled(plan) && !!plan.group && delay >= 0 && +plan.start > now && !attempted(plan);
 }
 
 export function deliveryText(plan: Plan, now: number) {
@@ -34,8 +35,8 @@ export function claim(plan: Plan, owner: string, id: string, now: number) {
   if (!group || !due(plan,now) || group.owner !== owner || group.jid !== plan.group?.jid ||
       !group.jid.endsWith("@g.us") || !plan.message.trim()) return false;
   const result = db.prepare(`INSERT OR IGNORE INTO deliveries
-    (eventId,kind,jid,name,id,body,created,status) VALUES (?,?,?,?,?,?,?,'PENDING')`)
-    .run(plan.eventId,plan.kind,group.jid,group.name,id,plan.message,now);
+    (eventId,kind,jid,name,id,body,created,status) SELECT ?,?,?,?,?,?,?,'PENDING' WHERE NOT EXISTS (SELECT 1 FROM disabled_reminders WHERE eventId=? AND kind=? AND day=?)`)
+    .run(plan.eventId,plan.kind,group.jid,group.name,id,plan.message,now,plan.eventId,plan.kind,reminderDay(plan));
   if (result.changes) record("SENDING",plan.kind,id);
   return !!result.changes;
 }

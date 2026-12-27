@@ -1,3 +1,4 @@
+import "./dashboard-client.js";
 import { db } from "./activity.js";
 import "./mappings.js";
 import { reminderTimes } from "./schedule.js";

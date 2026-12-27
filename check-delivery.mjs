@@ -8,6 +8,7 @@ process.chdir(dir);
 const {db} = await import('./dist/activity.js');
 const {mapping} = await import('./dist/mappings.js');
 const {claim, due, status, deliveryText} = await import('./dist/delivery.js');
+const {setDisabled, isDisabled} = await import('./dist/reminder-controls.js');
 const now = Date.now();
 const plan = {eventId:'instance-1', title:'Scratch 1', kind:'morning', start:new Date(now+3600000), at:new Date(now),message:'Test'};
 if (process.argv[2]) {
@@ -27,7 +28,20 @@ if (process.argv[2]) {
   assert.equal(deliveryText(late,now+500000),'خلال دقيقتين');
   assert.equal(deliveryText({...late,custom:true},now+300000),late.message);
   assert.equal(claim(plan,'wrong','x',now),false);
+  setDisabled(plan,true);
+  assert.equal(due(plan,now),false);
+  assert.equal(claim(plan,'owner','blocked',now),false);
+  assert.equal(isDisabled({...plan,kind:'pre-session'}),false);
+  assert.equal(isDisabled({...plan,eventId:'next-instance'}),false);
+  assert.equal(isDisabled({...plan,at:new Date(+plan.at+86400000)}),false);
+  const persisted=spawnSync(process.execPath,['--input-type=module','-e',
+    `import {db} from ${JSON.stringify(new URL('./dist/activity.js',import.meta.url).href)};
+      if(db.prepare("SELECT count(*) AS n FROM disabled_reminders").get().n!==1) process.exit(1)`],{stdio:'inherit'});
+  assert.equal(persisted.status,0);
+  setDisabled(plan,false);
+  assert.equal(due(plan,now),true);
   assert.equal(claim(plan,'owner','first',now),true);
+  assert.throws(()=>setDisabled(plan,true),/Already attempted/);
   status('first','DELIVERED');
   status('first','SUBMITTED');
   const retry=spawnSync(process.execPath,[process.argv[1],dir],{stdio:'inherit'});

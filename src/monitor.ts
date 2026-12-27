@@ -1,3 +1,4 @@
+import "./dashboard-client.js";
 import { spawnSync } from "node:child_process";
 import { recent, record } from "./activity.js";
 
@@ -19,7 +20,7 @@ function draw() {
   const line = tint("─".repeat(width), 239);
   const now = new Date();
   const body = [
-    tint("●  SESSION REMINDERS", 86) + tint("    /    LOCAL ACTIVITY", 249),
+    tint("●  SESSION REMINDERS", 86) + tint(process.env.SSH_CONNECTION ? "    /    SERVER ACTIVITY" : "    /    LOCAL ACTIVITY", 249),
     line,
     tint("Damascus  ", 246) + damascus.format(now) + tint("    Germany & Netherlands  ", 246) + berlin.format(now),
     line,
